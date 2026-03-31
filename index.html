@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Làm Tròn Số Thập Phân</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #f5f3ff; }
+        .hidden { display: none !important; }
+        .cornell-box { background-image: linear-gradient(transparent 95%, #e5e7eb 5%); background-size: 100% 2rem; line-height: 2rem; }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+    <!-- Modal Box -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl">
+            <div id="modal-icon" class="text-6xl mb-4"></div>
+            <h2 id="modal-title" class="text-2xl font-bold mb-4"></h2>
+            <p id="modal-message" class="text-lg text-gray-600 mb-6"></p>
+            <div id="modal-explanation" class="text-md text-left bg-purple-50 p-4 rounded-xl border border-purple-200 mb-6 hidden"></div>
+            <button id="modal-btn" class="font-bold py-3 px-8 rounded-xl w-full transition-colors"></button>
+        </div>
+    </div>
+
+    <!-- Màn hình Đăng nhập -->
+    <div id="screen-login" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full text-center border-4 border-purple-400">
+            <i class="fas fa-calculator text-6xl text-purple-500 mb-4"></i>
+            <h1 class="text-3xl font-black text-purple-600 mb-2">SỐ THẬP PHÂN</h1>
+            <h2 class="text-xl font-bold text-gray-500 mb-6">Thử thách làm tròn</h2>
+            <input type="text" id="player-name" placeholder="Nhập tên của con..." class="w-full px-4 py-3 text-lg border-2 border-purple-100 rounded-xl focus:border-purple-500 focus:outline-none mb-6 text-center font-bold text-purple-700">
+            <button onclick="startGame()" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-xl transition-all text-xl shadow-lg">
+                Vào học ngay <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Màn hình 1: Lý thuyết & Ôn tập -->
+    <div id="screen-intro" class="hidden flex-col items-center justify-center min-h-screen p-4">
+        <div class="max-w-3xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-indigo-400">
+            <div class="bg-indigo-500 p-6 text-white text-center flex justify-between items-center">
+                <h2 class="text-2xl font-bold">Màn 1: Khởi động kiến thức</h2>
+                <div class="font-bold bg-white text-indigo-500 px-3 py-1 rounded-lg">Điểm: <span id="intro-score">0</span></div>
+            </div>
+            <div class="p-8">
+                <!-- Khu vực đọc lý thuyết -->
+                <div id="theory-section">
+                    <p class="text-lg text-gray-700 mb-4">
+                        Trước khi làm tròn số thập phân, con cần nhớ tên các hàng sau dấu phẩy:
+                    </p>
+                    <div class="bg-indigo-50 p-4 rounded-xl mb-6 text-center text-xl font-mono tracking-widest text-indigo-800">
+                        12, <span class="text-red-500">3</span><span class="text-green-500">4</span><span class="text-orange-500">5</span>
+                    </div>
+                    <ul class="text-md text-gray-600 space-y-2 mb-6">
+                        <li><span class="text-red-500 font-bold">3</span>: Hàng phần mười (chữ số đầu tiên sau dấu phẩy)</li>
+                        <li><span class="text-green-500 font-bold">4</span>: Hàng phần trăm (chữ số thứ 2 sau dấu phẩy)</li>
+                        <li><span class="text-orange-500 font-bold">5</span>: Hàng phần nghìn (chữ số thứ 3 sau dấu phẩy)</li>
+                    </ul>
+                    <p class="text-lg text-gray-700 font-bold mb-4">Con hãy trả lời nhanh các câu trắc nghiệm sau để vượt ải nhé! Trả lời đúng sẽ tự động qua câu.</p>
+                    <button onclick="startTheoryQuiz()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 rounded-xl text-lg">Đã rõ, Kiểm tra ngay!</button>
+                </div>
+
+                <!-- Khu vực câu hỏi trắc nghiệm -->
+                <div id="theory-quiz" class="hidden text-center">
+                    <h3 id="mcq-question" class="text-2xl font-bold text-gray-800 mb-6"></h3>
+                    <div id="mcq-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Nút sẽ được gen bằng JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình Ghi bài Cornell -->
+    <div id="screen-notes" class="hidden flex-col items-center justify-center min-h-screen p-4">
+        <div class="max-w-5xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-yellow-400">
+            <div class="bg-yellow-400 p-6 text-white text-center">
+                <h2 class="text-3xl font-black"><i class="fas fa-edit mr-2"></i> Ghi Chép Bằng Phương Pháp Cornell</h2>
+                <p class="mt-2 text-yellow-100 font-medium text-lg">Con hãy chép lại bảng tổng hợp siêu dễ nhớ này vào vở nhé!</p>
+            </div>
+            <div class="p-6 md:p-8 bg-[#fdfbf7]">
+                
+                <!-- Giấy Note Cornell -->
+                <div class="border-2 border-gray-400 rounded-xl bg-white shadow-inner overflow-hidden flex flex-col mb-8">
+                    <!-- Header Note -->
+                    <div class="border-b-2 border-red-400 p-4 bg-red-50">
+                        <h3 class="text-xl font-bold text-gray-800">Chủ đề: Quy tắc làm tròn số thập phân (Theo SGK)</h3>
+                    </div>
+                    <!-- Body Note -->
+                    <div class="flex flex-col md:flex-row flex-grow">
+                        <!-- Cột Từ khóa (Trái) -->
+                        <div class="w-full md:w-1/3 border-b-2 md:border-b-0 md:border-r-2 border-red-400 p-6 bg-blue-50/30">
+                            <h4 class="font-black text-blue-800 tracking-wider mb-6 border-b border-blue-200 pb-2">TỪ KHÓA / CÂU HỎI</h4>
+                            
+                            <div class="space-y-12 text-blue-900 font-bold">
+                                <div class="flex items-start"><i class="fas fa-key text-yellow-500 mt-1 mr-3"></i> Hàng quy tròn</div>
+                                <div class="pt-3 flex items-start"><i class="fas fa-list-ol text-yellow-500 mt-1 mr-3"></i> Các bước làm</div>
+                                <div class="pt-5 flex items-start"><i class="fas fa-arrow-up text-red-500 mt-1 mr-3"></i> <div>Bên phải &ge; 5<br><span class="text-sm font-normal text-gray-500">(5, 6, 7, 8, 9)</span></div></div>
+                                <div class="pt-8 flex items-start"><i class="fas fa-arrow-down text-green-600 mt-1 mr-3"></i> <div>Bên phải &lt; 5<br><span class="text-sm font-normal text-gray-500">(0, 1, 2, 3, 4)</span></div></div>
+                            </div>
+                        </div>
+                        <!-- Cột Ghi chép (Phải) -->
+                        <div class="w-full md:w-2/3 p-6 cornell-box">
+                            <h4 class="font-black text-gray-800 tracking-wider mb-6 border-b border-gray-200 pb-2">GHI CHÉP NỘI DUNG CHÍNH</h4>
+                            
+                            <div class="space-y-8 text-gray-800 text-lg font-medium">
+                                <div>Là hàng mà ta tiến hành làm tròn các số thập phân đến đó.</div>
+                                <div>
+                                    - <b>Gạch dưới</b> chữ số của hàng quy tròn.<br>
+                                    - Nhìn sang chữ số ngay <b>bên phải</b>.
+                                </div>
+                                <div class="bg-red-50 p-4 rounded-xl border border-red-100 shadow-sm leading-snug">
+                                    - <b>Tăng</b> chữ số gạch dưới lên 1 đơn vị.<br>
+                                    - <b>Bỏ đi</b> các chữ số bên phải (nếu ở phần thập phân), hoặc thay bằng các số 0 (nếu ở phần nguyên).
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-xl border border-green-100 shadow-sm leading-snug">
+                                    - <b>Giữ nguyên</b> chữ số gạch dưới.<br>
+                                    - <b>Bỏ đi</b> các chữ số bên phải (nếu ở phần thập phân), hoặc thay bằng các số 0 (nếu ở phần nguyên).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Footer Note (Tóm tắt) -->
+                    <div class="border-t-2 border-red-400 p-6 bg-yellow-50">
+                        <h4 class="font-black text-yellow-800 tracking-wider mb-2">TÓM TẮT</h4>
+                        <p class="text-gray-700 italic font-medium leading-relaxed">Để làm tròn số thập phân, ta xét chữ số liền sau hàng quy tròn: "Từ 5 trở lên thì cộng 1, dưới 5 thì giữ nguyên". Phần thập phân dư thừa phía sau sẽ bị bỏ đi hoàn toàn.</p>
+                    </div>
+                </div>
+
+                <button onclick="finishNotes()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 px-6 rounded-xl transition-all text-xl shadow-lg transform active:scale-95 flex justify-center items-center">
+                    Con đã ghi bài xong! Tới phần Thực Hành <i class="fas fa-play ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình 2: Chơi Game Điền Số -->
+    <div id="screen-play" class="hidden flex-col items-center min-h-screen p-4 md:p-8">
+        <div class="max-w-4xl w-full flex justify-between items-center bg-white p-4 rounded-2xl shadow mb-4">
+            <div class="text-lg font-bold text-gray-600">Màn 2: Thực Hành <span id="display-name" class="text-purple-600 ml-2"></span></div>
+            <div class="flex gap-6">
+                <div class="flex items-center gap-2 text-2xl font-black text-yellow-500">
+                    <i class="fas fa-star"></i> <span id="score-display">0</span>
+                </div>
+                <div class="flex items-center gap-2 text-2xl font-black text-purple-500" id="timer-container">
+                    <i class="fas fa-clock"></i> <span id="time-display">60</span>s
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh thống kê -->
+        <div class="max-w-4xl w-full flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+            <div class="bg-blue-100 text-blue-700 px-4 py-2 rounded-xl font-bold border border-blue-200 shadow-sm">
+                Số câu: <span id="total-q">0</span>/<span id="total-max">12</span>
+            </div>
+            <div class="bg-green-100 text-green-700 px-4 py-2 rounded-xl font-bold border border-green-200 shadow-sm">
+                Đúng ngay: <span id="correct-q">0</span>
+            </div>
+            <div class="bg-red-100 text-red-700 px-4 py-2 rounded-xl font-bold border border-red-200 shadow-sm">
+                Sai/Làm lại: <span id="wrong-q">0</span>
+            </div>
+        </div>
+
+        <div class="max-w-3xl w-full bg-white rounded-3xl shadow-xl p-8 border-t-8 border-purple-500 text-center relative">
+            <div class="absolute top-0 left-0 bg-purple-100 text-purple-700 px-4 py-1 rounded-br-xl font-bold" id="progress-display"></div>
+            <div class="absolute top-0 right-0 bg-purple-500 text-white px-4 py-1 rounded-bl-xl rounded-tr-2xl font-bold" id="level-display"></div>
+            
+            <h2 id="question-text" class="text-3xl font-bold text-gray-800 mb-8 mt-4"></h2>
+            
+            <input type="text" id="answer-input" placeholder="Ví dụ: 12,34" class="w-2/3 px-6 py-4 text-3xl font-black border-4 border-gray-200 rounded-2xl focus:border-purple-500 focus:outline-none text-center mb-8 text-gray-700 tracking-wider">
+            
+            <div class="flex justify-center gap-4">
+                <button onclick="showHint()" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 font-bold py-3 px-6 rounded-xl transition-all border border-yellow-300">
+                    <i class="fas fa-lightbulb"></i> Gợi ý
+                </button>
+                <button onclick="submitAnswer()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-10 rounded-xl transition-all text-xl shadow-md">
+                    Kiểm tra <i class="fas fa-check"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình Chứng nhận -->
+    <div id="screen-cert" class="hidden flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-tr from-purple-500 to-pink-500">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl max-w-2xl w-full text-center border-8 border-yellow-400">
+            <i class="fas fa-crown text-8xl text-yellow-500 mb-6"></i>
+            <h1 class="text-4xl font-black text-gray-800 mb-2 uppercase">CHỨNG NHẬN ĐỈNH CAO</h1>
+            <p class="text-xl text-gray-500 mb-8 font-medium">Bậc thầy Làm Tròn Số Thập Phân</p>
+            
+            <p class="text-lg text-gray-700 mb-2">Đã trao cho:</p>
+            <h2 id="cert-name" class="text-5xl font-bold text-purple-600 mb-8"></h2>
+            
+            <div class="bg-pink-50 rounded-2xl p-6 mb-6 border border-pink-200 inline-block">
+                <p class="text-gray-600 font-semibold mb-1">Điểm số kỷ lục:</p>
+                <div class="flex items-center justify-center gap-2">
+                    <i class="fas fa-star text-pink-500 text-4xl"></i>
+                    <span id="cert-score" class="text-5xl font-black text-pink-600"></span>
+                </div>
+            </div>
+
+            <!-- Tổng kết số câu -->
+            <div class="flex justify-center gap-6 mb-8">
+                <div class="bg-green-50 rounded-2xl p-4 border border-green-200 min-w-[120px]">
+                    <p class="text-green-600 font-semibold mb-1">Câu đúng ngay</p>
+                    <p class="text-3xl font-black text-green-700" id="cert-correct">0</p>
+                </div>
+                <div class="bg-red-50 rounded-2xl p-4 border border-red-200 min-w-[120px]">
+                    <p class="text-red-600 font-semibold mb-1">Câu sai/Làm lại</p>
+                    <p class="text-3xl font-black text-red-700" id="cert-wrong">0</p>
+                </div>
+            </div>
+            
+            <button onclick="location.reload()" class="bg-purple-800 hover:bg-purple-900 text-white font-bold py-3 px-8 rounded-xl transition-all">
+                Chinh phục lại
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data Màn 1 - 8 câu
+        const mcqQuestions = [
+            { text: "Trong số thập phân 12,356, chữ số 5 thuộc hàng nào?", options: ["Hàng đơn vị", "Hàng phần mười", "Hàng phần trăm", "Hàng phần nghìn"], answer: "Hàng phần trăm", exp: "Sau dấu phẩy lần lượt là: phần mười (3), phần trăm (5). Vậy 5 là hàng phần trăm." },
+            { text: "Trong số 0,812, chữ số 8 thuộc hàng nào?", options: ["Hàng phần mười", "Hàng phần trăm", "Hàng phần nghìn", "Hàng chục"], answer: "Hàng phần mười", exp: "Chữ số đầu tiên ngay sau dấu phẩy là hàng phần mười." },
+            { text: "Trong số 9,124, chữ số 4 thuộc hàng nào?", options: ["Hàng phần mười", "Hàng phần trăm", "Hàng phần nghìn", "Hàng nghìn"], answer: "Hàng phần nghìn", exp: "Chữ số thứ 3 sau dấu phẩy là hàng phần nghìn." },
+            { text: "Trong số 15,078, chữ số nào ở hàng phần mười?", options: ["1", "5", "0", "7"], answer: "0", exp: "Chữ số ngay bên phải dấu phẩy là hàng phần mười, đó là chữ số 0." },
+            { text: "Khi làm tròn số thập phân đến một hàng nào đó, hàng đó được gọi là gì?", options: ["Hàng đơn vị", "Hàng quy tròn", "Hàng thập phân", "Hàng phần mười"], answer: "Hàng quy tròn", exp: "Hàng mà ta cần làm tròn đến được gọi là hàng quy tròn." },
+            { text: "Khi làm tròn một số thập phân, ta cần nhìn vào chữ số ở vị trí nào so với hàng quy tròn?", options: ["Ngay bên trái", "Ngay bên phải", "Hàng đơn vị", "Hàng cuối cùng"], answer: "Ngay bên phải", exp: "Ta luôn phải xét chữ số ngay bên phải của hàng quy tròn để quyết định làm tròn lên hay giữ nguyên." },
+            { text: "Theo quy tắc, nếu chữ số ngay bên phải hàng quy tròn là 6 thì ta làm gì?", options: ["Giữ nguyên hàng quy tròn", "Tăng chữ số hàng quy tròn lên 1 đơn vị", "Bỏ đi tất cả các số", "Giảm đi 1 đơn vị"], answer: "Tăng chữ số hàng quy tròn lên 1 đơn vị", exp: "Vì 6 lớn hơn hoặc bằng 5 nên ta phải tăng chữ số hàng quy tròn lên 1 đơn vị." },
+            { text: "Khi làm tròn số thập phân, các chữ số ở phần thập phân nằm bên phải hàng quy tròn sẽ bị xử lý thế nào?", options: ["Giữ nguyên", "Thay bằng số 0", "Bị bỏ đi", "Cộng thêm 1"], answer: "Bị bỏ đi", exp: "Đối với phần thập phân, các chữ số bên phải hàng quy tròn sẽ bị bỏ đi (không viết thành các số 0 như phần nguyên)." }
+        ];
+
+        // Data Màn 2
+        const practiceQuestions = [
+            { level: "Hàng đơn vị", text: "Làm tròn số 12,4 đến hàng đơn vị", answer: "12", hint: "Xét chữ số phần mười là 4.", exp: "Phần mười là 4 < 5, giữ nguyên 12 và bỏ phần thập phân.", errors: {"13": "Chữ số phần mười là 4 < 5, ta giữ nguyên phần nguyên nhé.", "12,0": "Ở phần thập phân, các chữ số bên phải hàng quy tròn bị bỏ đi, không cần viết lại số 0 đâu con."} },
+            { level: "Hàng đơn vị", text: "Làm tròn số 45,8 đến hàng đơn vị", answer: "46", hint: "Số 8 ở phần mười lớn hơn 5.", exp: "Phần mười là 8 ≥ 5, cộng 1 vào 45 thành 46.", errors: {"45": "Chữ số phần mười là 8 >= 5, con quên tăng hàng đơn vị lên 1 rồi.", "46,0": "Các chữ số phần thập phân bị bỏ đi nhé, không ghi số 0."} },
+            { level: "Hàng đơn vị", text: "Làm tròn số 99,5 đến hàng đơn vị", answer: "100", hint: "Số 5 ở hàng phần mười sẽ giúp tăng lên 1.", exp: "Phần mười là 5 ≥ 5. 99 + 1 = 100.", errors: {"99": "Phần mười là 5 >= 5, phải cộng 1 vào hàng đơn vị (9) nhé.", "100,0": "Chữ số thập phân bị bỏ đi con nhé."} },
+            
+            { level: "Hàng phần mười", text: "Làm tròn số 3,14 đến hàng phần mười", answer: "3,1", hint: "Xét chữ số hàng phần trăm là 4.", exp: "Phần trăm là 4 < 5. Giữ nguyên 1. Kết quả: 3,1.", errors: {"3,2": "Chữ số phần trăm là 4 < 5, ta giữ nguyên hàng phần mười.", "3,10": "Các chữ số bên phải bị bỏ đi, không thay bằng 0 như số tự nhiên nhé."} },
+            { level: "Hàng phần mười", text: "Làm tròn số 8,67 đến hàng phần mười", answer: "8,7", hint: "Hàng phần trăm là 7, ta phải cộng 1 vào hàng phần mười.", exp: "Phần trăm là 7 ≥ 5, cộng 1 vào 6 thành 7. Kết quả: 8,7.", errors: {"8,6": "Chữ số phần trăm là 7 >= 5, con quên cộng 1 vào hàng phần mười rồi."} },
+            { level: "Hàng phần mười", text: "Làm tròn số 0,95 đến hàng phần mười", answer: "1,0", hint: "Phần trăm là 5, khi cộng 1 vào 9 ta nhớ sang phần nguyên.", exp: "Phần trăm là 5 ≥ 5. Cộng 1 vào 9 thành 10, viết 0 nhớ 1 sang phần nguyên. Kết quả: 1,0.", errors: {"0,9": "Chữ số phần trăm là 5 >= 5, phải cộng 1 vào 9 thành 10 (viết 0 nhớ 1).", "1": "Làm tròn đến hàng phần mười nên kết quả vẫn cần có 1 chữ số sau dấu phẩy là 1,0 nhé."} },
+            
+            { level: "Hàng phần trăm", text: "Làm tròn số 1,234 đến hàng phần trăm", answer: "1,23", hint: "Hàng phần nghìn là 4.", exp: "Phần nghìn là 4 < 5. Giữ nguyên 3. Kết quả: 1,23.", errors: {"1,24": "Phần nghìn là 4 < 5, giữ nguyên hàng phần trăm.", "1,230": "Không cần thay chữ số bị bỏ đi bằng 0 đâu con."} },
+            { level: "Hàng phần trăm", text: "Làm tròn số 5,678 đến hàng phần trăm", answer: "5,68", hint: "Phần nghìn là 8, làm tròn lên.", exp: "Phần nghìn là 8 ≥ 5, cộng 1 vào 7 thành 8. Kết quả: 5,68.", errors: {"5,67": "Phần nghìn là 8 >= 5, con quên cộng 1 vào hàng phần trăm rồi."} },
+            { level: "Hàng phần trăm", text: "Làm tròn số 9,995 đến hàng phần trăm", answer: "10,00", hint: "Trường hợp đặc biệt, cộng 1 vào 9 sẽ nhớ liên tiếp.", exp: "Cộng 1 vào phần trăm là 9 thành 10, nhớ liên tiếp sang trái. Kết quả: 10,00.", errors: {"9,99": "Phần nghìn là 5 >= 5, cộng 1 vào 9 thành 10, nhớ liên tiếp nhé.", "10": "Đề yêu cầu làm tròn đến hàng phần trăm nên con cần giữ lại ',00' nhé."} },
+            
+            { level: "Hàng phần nghìn", text: "Làm tròn số 2,3456 đến hàng phần nghìn", answer: "2,346", hint: "Chữ số thứ 4 sau phẩy là 6.", exp: "Sau phần nghìn là 6 ≥ 5. Cộng 1 vào 5 thành 6. Kết quả: 2,346.", errors: {"2,345": "Chữ số sau phần nghìn là 6 >= 5, con quên cộng 1 rồi."} },
+            { level: "Hàng phần nghìn", text: "Làm tròn số 0,1234 đến hàng phần nghìn", answer: "0,123", hint: "Chữ số thứ 4 sau phẩy là 4.", exp: "Sau phần nghìn là 4 < 5, giữ nguyên 3. Kết quả: 0,123.", errors: {"0,124": "Chữ số sau phần nghìn là 4 < 5, giữ nguyên nhé."} },
+            { level: "Hàng phần nghìn", text: "Làm tròn số 8,9999 đến hàng phần nghìn", answer: "9,000", hint: "Nhớ 1 liên tục lên hàng cao hơn.", exp: "Sau phần nghìn là 9 ≥ 5. Cộng 1 vào 9 thành 10, nhớ liên tiếp qua. Kết quả: 9,000.", errors: {"8,999": "Chữ số sau phần nghìn là 9 >= 5, làm tròn lên nhớ liên tiếp nhé.", "9": "Con cần ghi đủ 3 chữ số 0 ở phần thập phân để thể hiện đã làm tròn đến hàng phần nghìn nhé."} }
+        ];
+
+        let playerName = "";
+        let score = 0;
+        let currentMCQ = 0;
+        let currentPrac = 0;
+        let attempts = 0;
+        let timeLeft = 60;
+        let timerInt;
+        
+        // Thống kê Màn 2
+        let correctCount = 0;
+        let wrongCount = 0;
+        let currentQuestionWrong = false;
+
+        // Modal Custom
+        function showModal(type, title, message, exp = "", btnText = "Tiếp tục", callback = closeModal) {
+            const modal = document.getElementById('custom-modal');
+            const icon = document.getElementById('modal-icon');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const expEl = document.getElementById('modal-explanation');
+            const btn = document.getElementById('modal-btn');
+
+            modal.classList.remove('hidden');
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+            btn.innerText = btnText;
+            btn.onclick = callback;
+
+            if(type === 'success') {
+                icon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+                titleEl.className = "text-2xl font-bold mb-4 text-green-600";
+                btn.className = "bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-xl w-full transition-colors";
+                if(exp) {
+                    expEl.innerHTML = `<b>Giải thích:</b> ${exp}`;
+                    expEl.className = "text-md text-left bg-green-50 p-4 rounded-xl border border-green-200 mb-6 text-green-800";
+                } else {
+                    expEl.className = "hidden";
+                }
+            } else if (type === 'error') {
+                icon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+                titleEl.className = "text-2xl font-bold mb-4 text-red-600";
+                btn.className = "bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-xl w-full transition-colors";
+                expEl.className = "hidden";
+            } else {
+                icon.innerHTML = '<i class="fas fa-lightbulb text-purple-500"></i>';
+                titleEl.className = "text-2xl font-bold mb-4 text-purple-600";
+                btn.className = "bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-xl w-full transition-colors";
+                expEl.className = "hidden";
+            }
+        }
+        function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+        function switchScreen(h, s) {
+            document.getElementById(h).classList.add('hidden');
+            document.getElementById(s).classList.remove('hidden');
+            document.getElementById(s).classList.add('flex');
+        }
+
+        // Khởi động
+        function startGame() {
+            const inputEl = document.getElementById('player-name');
+            if (!inputEl) return;
+            const input = inputEl.value.trim();
+            if(!input) { showModal('error', 'Cảnh báo', 'Con hãy nhập tên nhé!', '', 'Đồng ý'); return; }
+            playerName = input;
+            
+            const displayName = document.getElementById('display-name');
+            if (displayName) displayName.innerText = playerName;
+            
+            const certName = document.getElementById('cert-name');
+            if (certName) certName.innerText = playerName;
+            
+            switchScreen('screen-login', 'screen-intro');
+        }
+
+        // MÀN 1: TRẮC NGHIỆM
+        function startTheoryQuiz() {
+            document.getElementById('theory-section').classList.add('hidden');
+            document.getElementById('theory-quiz').classList.remove('hidden');
+            loadMCQ();
+        }
+
+        function loadMCQ() {
+            let q = mcqQuestions[currentMCQ];
+            const mcqQ = document.getElementById('mcq-question');
+            if (mcqQ) mcqQ.innerText = `Câu ${currentMCQ + 1}: ${q.text}`;
+            
+            let optsDiv = document.getElementById('mcq-options');
+            if (!optsDiv) return;
+            optsDiv.innerHTML = '';
+            q.options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "p-4 rounded-xl border-2 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50 font-bold text-lg text-indigo-700 transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => checkMCQ(opt, q.answer, q.exp);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkMCQ(selected, correct, exp) {
+            if(selected === correct) {
+                score += 50;
+                const introScore = document.getElementById('intro-score');
+                if (introScore) introScore.innerText = score;
+                // Trả lời đúng, vượt qua liền để tiết kiệm thời gian
+                nextMCQ();
+            } else {
+                // Trả lời sai, giải thích kỹ lại
+                showModal('error', 'Chưa đúng', 'Con đọc kỹ lại gợi ý và chọn lại nhé! ' + exp, '', 'Thử lại');
+            }
+        }
+
+        function nextMCQ() {
+            currentMCQ++;
+            if(currentMCQ < mcqQuestions.length) {
+                loadMCQ();
+            } else {
+                switchScreen('screen-intro', 'screen-notes');
+            }
+        }
+
+        function finishNotes() {
+            switchScreen('screen-notes', 'screen-play');
+            loadPractice();
+        }
+
+        // MÀN 2: THỰC HÀNH
+        function loadPractice() {
+            let q = practiceQuestions[currentPrac];
+            
+            const levelDisp = document.getElementById('level-display');
+            if (levelDisp) levelDisp.innerText = `Mức: ${q.level}`;
+            
+            const progDisp = document.getElementById('progress-display');
+            if (progDisp) progDisp.innerText = `Câu ${currentPrac + 1}/${practiceQuestions.length}`;
+            
+            const qText = document.getElementById('question-text');
+            if (qText) qText.innerText = q.text;
+            
+            const ansInput = document.getElementById('answer-input');
+            if (ansInput) {
+                ansInput.value = '';
+                ansInput.focus();
+            }
+            
+            attempts = 0;
+            timeLeft = 60;
+            currentQuestionWrong = false;
+            updatePracUI();
+            clearInterval(timerInt);
+            timerInt = setInterval(tickPrac, 1000);
+        }
+
+        function tickPrac() {
+            timeLeft--;
+            let tc = document.getElementById('timer-container');
+            if(timeLeft <= 10) { tc.classList.add('text-red-500', 'animate-pulse'); tc.classList.remove('text-purple-500'); } 
+            else { tc.classList.remove('text-red-500', 'animate-pulse'); tc.classList.add('text-purple-500'); }
+            
+            updatePracUI();
+            if(timeLeft <= 0) {
+                clearInterval(timerInt);
+                attempts++;
+                if (!currentQuestionWrong) {
+                    currentQuestionWrong = true;
+                    wrongCount++;
+                }
+                updatePracUI();
+                showModal('error', 'Hết giờ!', 'Đừng hoảng hốt, con hãy nhập lại cẩn thận nhé.', '', 'Cố lên!', () => {
+                    closeModal(); timeLeft = 60; timerInt = setInterval(tickPrac, 1000); updatePracUI();
+                });
+            }
+        }
+
+        function updatePracUI() {
+            const safeSet = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            };
+            
+            safeSet('score-display', score);
+            safeSet('time-display', timeLeft);
+            safeSet('total-q', currentPrac + 1);
+            safeSet('total-max', practiceQuestions.length);
+            safeSet('correct-q', correctCount);
+            safeSet('wrong-q', wrongCount);
+        }
+
+        function showHint() {
+            showModal('hint', 'Gợi ý cho con', practiceQuestions[currentPrac].hint, '', 'Đóng');
+        }
+
+        // Hàm check đáp án bao gồm số thập phân phẩy/chấm
+        function isCorrectAnswer(input, correct) {
+            let i = input.replace(/\s/g, '').replace(',', '.');
+            let c = correct.replace(/\s/g, '').replace(',', '.');
+            if(i === c) return true;
+            // Cho phép so sánh số học với các số không yêu cầu số 0 tận cùng (vd: 12 vs 12.0)
+            if(parseFloat(i) === parseFloat(c) && !correct.includes(",0")) return true; 
+            return false;
+        }
+
+        function submitAnswer() {
+            let input = document.getElementById('answer-input').value.replace(/\s/g, '');
+            if(!input) return;
+            
+            clearInterval(timerInt);
+            let q = practiceQuestions[currentPrac];
+            
+            if(isCorrectAnswer(input, q.answer)) {
+                let pts = attempts === 0 ? 100 : (attempts === 1 ? 50 : 20);
+                score += pts;
+                if (!currentQuestionWrong) {
+                    correctCount++;
+                }
+                updatePracUI();
+                showModal('success', 'Chính xác!', `Con được cộng ${pts} điểm.`, q.exp, 'Câu tiếp theo', nextPractice);
+            } else {
+                attempts++;
+                if (!currentQuestionWrong) {
+                    currentQuestionWrong = true;
+                    wrongCount++;
+                }
+                updatePracUI();
+                
+                let errMsg = 'Có lỗi nhỏ rồi. Xét kỹ chữ số bên phải hàng làm tròn nha. Con làm lại nhé!';
+                // Kiểm tra và bắt lỗi đặc thù theo từng câu
+                if (q.errors && q.errors[input]) {
+                    errMsg = q.errors[input];
+                } else if (input.length > q.answer.length && input.includes("0")) {
+                    errMsg = "Ở phần thập phân, các chữ số bên phải hàng quy tròn sẽ bị BỎ ĐI, con không cần thay bằng số 0 đâu nhé.";
+                }
+
+                showModal('error', 'Cẩn thận nhé', errMsg, '', 'Làm lại', () => {
+                    closeModal(); timerInt = setInterval(tickPrac, 1000);
+                });
+            }
+        }
+
+        function nextPractice() {
+            closeModal();
+            currentPrac++;
+            if(currentPrac < practiceQuestions.length) {
+                loadPractice();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            const safeSet = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            };
+            
+            safeSet('cert-score', score);
+            safeSet('cert-correct', correctCount);
+            safeSet('cert-wrong', wrongCount);
+            
+            switchScreen('screen-play', 'screen-cert');
+        }
+
+        const answerInput = document.getElementById('answer-input');
+        if (answerInput) {
+            answerInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') submitAnswer();
+            });
+        }
+    </script>
+</body>
+</html>
